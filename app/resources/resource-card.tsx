@@ -1,15 +1,15 @@
 import Link from "next/link";
-import type { Prisma } from "@/app/generated/prisma/client";
+import { getResource } from "@/lib/data";
 
-// Telling TypeScript that a payload including building relation is present
 type Props = {
-  resource: Prisma.ResourceGetPayload<{
-    include: { building: true };
-  }>;
+  slug: string;
   popular?: boolean;
 };
 
-export default function ResourceCard({ resource, popular }: Props) {
+export default async function ResourceCard({ slug, popular }: Props) {
+  const resource = await getResource(slug);
+  if (!resource) return null;
+
   return (
     <article className="card p-4 rounded-xl bg-violet-400 dark:bg-violet-950">
       <h2 className="font-bold">{resource.name}</h2>

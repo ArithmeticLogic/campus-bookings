@@ -2,6 +2,7 @@ import ResourceCard from "@/app/resources/resource-card";
 import { getResources } from "@/lib/data";
 import { notFound } from "next/navigation";
 import TypeFilter from "./type-filter";
+import { createResource } from "./actions";
 
 export const metadata = {
   title: "Resources",
@@ -9,7 +10,6 @@ export const metadata = {
 
 export default async function ResourcesPage(props: PageProps<"/resources">) {
   const { type } = await props.searchParams;
-
   // Unknown types never reach the database: 404​
   if (
     type !== undefined &&
@@ -22,7 +22,6 @@ export default async function ResourcesPage(props: PageProps<"/resources">) {
   const resources = await getResources(type);
 
   return (
-    // Mobile first design
     <main>
       <TypeFilter current={type} />
       {resources.length === 0 ? (
@@ -32,13 +31,18 @@ export default async function ResourcesPage(props: PageProps<"/resources">) {
           {resources.map((resource) => (
             <li key={resource.id}>
               <ResourceCard
-                resource={resource}
+                slug={resource.slug}
                 popular={false} // Not set properly yet
               />
             </li>
           ))}
         </ul>
       )}
+
+      {/* FIX: Unfinished form, Check actions.ts for resources */}
+      <form action={createResource}>
+        <button type="submit">Create Resource</button>
+      </form>
     </main>
   );
 }
