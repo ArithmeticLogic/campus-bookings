@@ -8,9 +8,14 @@ export async function getResources(type?: ResourceType) {
   return prisma.resource.findMany({
     where: type ? { type } : {},
     orderBy: { name: "asc" },
-    include: {
-      // Because building exists within resources
-      building: true,
-    },
+    include: { building: true }, // Include building relation for display
   });
 }
+
+// cache(): one query per request, however many callers​
+export const getResource = cache(async (slug: string) => {
+  return prisma.resource.findUnique({
+    where: { slug },
+    include: { building: true },
+  });
+});
