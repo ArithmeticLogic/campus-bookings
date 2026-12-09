@@ -12,33 +12,29 @@ datasource db {
   provider = "postgresql"
 }
 
-// Modelling a database
-model Resource {
-  id        Int          @id @default(autoincrement())
-  slug      String       @unique
+model Building {
+  id        Int        @id @default(autoincrement())
+  slug      String     @unique
   name      String
-  type      ResourceType
-  capacity  Int
-  createdAt DateTime     @default(now())
-  bookings  Booking[]
+  resources Resource[]
+}
 
-  // Linking to a building
-  // buildingId Int? allows a resource to exist without a building (Null state).
-  building   Building? @relation(fields: [buildingId], references: [id])
+model Resource {
+  id         Int          @id @default(autoincrement())
+  slug       String       @unique
+  name       String
+  type       ResourceType
+  capacity   Int
+  building   Building?    @relation(fields: [buildingId], references: [id])
   buildingId Int?
+  createdAt  DateTime     @default(now())
+  bookings   Booking[]
 }
 
 enum ResourceType {
   room
   equipment
   sport
-}
-
-model Building {
-  id        Int        @id @default(autoincrement())
-  slug      String     @unique
-  name      String
-  resources Resource[]
 }
 
 model User {
@@ -56,14 +52,12 @@ enum Role {
 
 model Booking {
   id         Int      @id @default(autoincrement())
-  startsAt   DateTime
-  endsAt     DateTime
-  // Linking to a resource
   user       User     @relation(fields: [userId], references: [id])
   userId     Int
-  // Linking to a resource
   resource   Resource @relation(fields: [resourceId], references: [id])
   resourceId Int
+  startsAt   DateTime
+  endsAt     DateTime
   // ? = can be null
   note       String?
   createdAt  DateTime @default(now())
